@@ -5,7 +5,7 @@ services:
     runtime: static
     repo: https://github.com/gustavoecivil/clube-rise-up-fitness
     branch: main
-    buildCommand: mkdir -p _render && cp index.html _render/index.html
+    buildCommand: mkdir -p _render && cp index.html _render/index.html && cp -r memorias _render/memorias
     staticPublishPath: ./_render
     autoDeployTrigger: off
     renderSubdomainPolicy: enabled
