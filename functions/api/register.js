@@ -1,6 +1,6 @@
 import {json,signToken} from "../_shared/auth.js";
 export async function onRequestPost({request,env}) {
-  if(!env.DB||!env.SESSION_SECRET)return json({error:"O cadastro está sendo preparado. Tente novamente em alguns minutos."},503);
+  if(!env.DB||!env.PHOTOS||!env.SESSION_SECRET)return json({error:"O cadastro está sendo preparado. Tente novamente em alguns minutos."},503);
   let body;
   try{body=await request.json()}catch{return json({error:"Dados inválidos."},400)}
   const name=String(body.name||"").trim().replace(/\s+/g," ");
