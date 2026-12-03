@@ -47,7 +47,7 @@ $("registerForm").addEventListener("submit",async e=>{
 function addFiles(fileList){
   const incoming=Array.from(fileList||[]).filter(file=>file.type.startsWith("image/"));
   if(!incoming.length)return;
-  selectedFiles=[...selectedFiles,...incoming].slice(0,10);
+  selectedFiles=[...selectedFiles,...incoming].slice(0,8);
   renderPreviews();
 }
 $("cameraInput").addEventListener("change",e=>{addFiles(e.target.files);e.target.value=""});
