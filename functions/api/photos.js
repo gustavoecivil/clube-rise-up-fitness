@@ -1,7 +1,9 @@
 import {json,participantFrom} from "../_shared/auth.js";
-const MAX_FILE_BYTES=20*1024*1024;
-const MAX_FILES=10;
-const MAX_TOTAL_PER_PARTICIPANT=40;
+const MAX_FILE_BYTES=15*1024*1024;
+const MAX_FILES=8;
+const MAX_TOTAL_BYTES=60*1024*1024;
+const MAX_TOTAL_PHOTOS=1500;
+const MAX_TOTAL_PER_PARTICIPANT=30;
 const MIME_EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/heic":"heic","image/heif":"heif"};
 
 export async function onRequestGet({env}) {
@@ -19,13 +21,16 @@ export async function onRequestPost({request,env}) {
   try{form=await request.formData()}catch{return json({error:"Não conseguimos ler os arquivos selecionados."},400)}
   const files=form.getAll("photos").filter(value=>value&&typeof value==="object"&&"size" in value);
   if(!files.length)return json({error:"Escolha pelo menos uma fotografia."},400);
-  if(files.length>MAX_FILES)return json({error:"Envie no máximo 10 fotografias por vez."},400);
+  if(files.length>MAX_FILES)return json({error:"Envie no máximo 8 fotografias por vez."},400);
   for(const file of files){
     if(!MIME_EXT[file.type])return json({error:"Formato não aceito. Use JPG, PNG, WebP ou HEIC."},415);
-    if(file.size<=0||file.size>MAX_FILE_BYTES)return json({error:"Cada fotografia deve ter até 20 MB."},413);
+    if(file.size<=0||file.size>MAX_FILE_BYTES)return json({error:"Cada fotografia deve ter até 15 MB."},413);
+  if(files.reduce((sum,file)=>sum+file.size,0)>MAX_TOTAL_BYTES)return json({error:"O total por envio deve ser de até 60 MB. Divida em mais de um envio."},413);
   }
   const count=await env.DB.prepare("SELECT COUNT(*) AS total FROM photos WHERE participant_id=?").bind(participant.sub).first();
-  if((count?.total||0)+files.length>MAX_TOTAL_PER_PARTICIPANT)return json({error:"Este participante atingiu o limite de 40 fotografias."},429);
+  if((count?.total||0)+files.length>MAX_TOTAL_PER_PARTICIPANT)return json({error:"Este participante atingiu o limite de 30 fotografias."},429);
+  const globalCount=await env.DB.prepare("SELECT COUNT(*) AS total FROM photos").first();
+  if((globalCount?.total||0)+files.length>MAX_TOTAL_PHOTOS)return json({error:"O limite total do álbum foi atingido. Procure a organização."},429);
   const saved=[];
   try{
     for(const file of files){
