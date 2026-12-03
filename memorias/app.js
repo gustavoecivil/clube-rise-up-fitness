@@ -83,19 +83,31 @@ $("uploadButton").addEventListener("click",async()=>{
   finally{button.disabled=false;if(button.textContent==="Enviando…")button.textContent="Enviar fotografias ↑"}
 });
 
-async function loadGallery(){
-  const grid=$("galleryGrid");grid.replaceChildren();message("galleryMessage","Carregando fotografias…");
+let galleryCursor=null,galleryLoading=false;
+async function loadGallery(append=false){
+  if(galleryLoading)return;
+  galleryLoading=true;
+  const grid=$("galleryGrid");
+  if(!append){grid.replaceChildren();galleryCursor=null;$("loadMoreGallery").hidden=true;message("galleryMessage","Carregando fotografias…")}
   try{
-    const result=await api("/photos");
-    if(!result.photos?.length){const empty=document.createElement("div");empty.className="empty-gallery";empty.textContent="O álbum está esperando as primeiras fotografias. Que tal enviar a sua?";grid.append(empty)}
-    else result.photos.forEach(photo=>{
-      const button=document.createElement("button");button.className="gallery-tile";button.type="button";button.setAttribute("aria-label","Abrir fotografia");
-      const img=document.createElement("img");img.loading="lazy";img.alt="Fotografia compartilhada na festa";img.src=API+"/photos/"+encodeURIComponent(photo.id)+"/image";
-      button.append(img);button.addEventListener("click",()=>openPhoto(photo.id));grid.append(button);
-    });
-    message("galleryMessage",result.photos?.length?result.photos.length+" fotografias no álbum.":"");
+    const query=galleryCursor?"?cursor="+encodeURIComponent(galleryCursor):"";
+    const result=await api("/photos"+query);
+    if(!append&&!result.photos?.length){
+      const empty=document.createElement("div");empty.className="empty-gallery";empty.textContent="O álbum está esperando as primeiras fotografias. Que tal enviar a sua?";grid.append(empty);
+    }else{
+      (result.photos||[]).forEach(photo=>{
+        const button=document.createElement("button");button.className="gallery-tile";button.type="button";button.setAttribute("aria-label","Abrir fotografia");
+        const img=document.createElement("img");img.loading="lazy";img.alt="Fotografia compartilhada na festa";img.src=API+"/photos/"+encodeURIComponent(photo.id)+"/image";
+        button.append(img);button.addEventListener("click",()=>openPhoto(photo.id));grid.append(button);
+      });
+    }
+    galleryCursor=result.nextCursor||null;
+    $("loadMoreGallery").hidden=!galleryCursor;
+    message("galleryMessage",result.total?"Fotografias compartilhadas pela comunidade Rise Up.":"");
   }catch(err){message("galleryMessage",err.message)}
+  finally{galleryLoading=false}
 }
+$("loadMoreGallery").addEventListener("click",()=>loadGallery(true));
 function openPhoto(id){const src=API+"/photos/"+encodeURIComponent(id)+"/image";$("dialogPhoto").src=src;$("downloadPhoto").href=src;$("downloadPhoto").setAttribute("download","rise-up-"+id+".jpg");$("photoDialog").showModal()}
 $("closePhotoDialog").addEventListener("click",()=>$("photoDialog").close());
 $("photoDialog").addEventListener("click",e=>{if(e.target===$("photoDialog"))$("photoDialog").close()});
