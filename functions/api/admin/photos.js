@@ -1,4 +1,4 @@
-import {json,adminFrom} from "../../_shared/auth.js";
+import {json,adminFrom} from "../_shared/auth.js";
 export async function onRequestGet({request,env}) {
   if(!env.DB)return json({error:"Banco de dados indisponível."},503);
   if(!await adminFrom(request,env))return json({error:"Acesso não autorizado."},401);
