@@ -6,11 +6,22 @@ const MAX_TOTAL_PHOTOS=1500;
 const MAX_TOTAL_PER_PARTICIPANT=30;
 const MIME_EXT={"image/jpeg":"jpg","image/png":"png","image/webp":"webp","image/heic":"heic","image/heif":"heif"};
 
-export async function onRequestGet({env}) {
+export async function onRequestGet({request,env}) {
   if(!env.DB)return json({error:"Álbum em preparação."},503);
+  const cursor=new URL(request.url).searchParams.get("cursor");
   try{
-    const result=await env.DB.prepare("SELECT id,content_type,size_bytes,created_at FROM photos WHERE status='published' ORDER BY created_at DESC LIMIT 90").all();
-    return json({photos:result.results||[]});
+    let result;
+    if(cursor&&cursor.includes("|")){
+      const [createdAt,id]=cursor.split("|");
+      result=await env.DB.prepare("SELECT id,content_type,size_bytes,created_at FROM photos WHERE status='published' AND (created_at < ? OR (created_at = ? AND id < ?)) ORDER BY created_at DESC,id DESC LIMIT 61").bind(createdAt,createdAt,id).all();
+    }else{
+      result=await env.DB.prepare("SELECT id,content_type,size_bytes,created_at FROM photos WHERE status='published' ORDER BY created_at DESC,id DESC LIMIT 61").all();
+    }
+    const rows=result.results||[];
+    const hasMore=rows.length>60;
+    const page=rows.slice(0,60);
+    const last=page[page.length-1];
+    return json({photos:page,nextCursor:hasMore&&last?last.created_at+"|"+last.id:null,total:page.length});
   }catch{return json({error:"Não foi possível carregar o álbum."},500)}
 }
 export async function onRequestPost({request,env}) {
