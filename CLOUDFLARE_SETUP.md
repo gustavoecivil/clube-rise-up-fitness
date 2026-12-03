@@ -35,7 +35,8 @@ Primeiro valide o deploy de Preview. Só promova para Production depois de testa
 - `GET /api/photos`: lista as fotografias publicadas.
 - `GET /api/photos/:id/image`: entrega a imagem original.
 - `POST /api/admin/login`: autentica a organização com ADMIN_PIN.
-- `GET /api/admin/photos`: lista participantes e fotografias para administração.
+- `GET /api/admin/photos`: lista fotografias para administração.
+- `GET /api/admin/participants`: lista privada de participantes e WhatsApps para exportação CSV.
 - `PATCH /api/admin/photos/:id`: publica ou oculta uma fotografia.
 - `DELETE /api/admin/photos/:id`: remove uma fotografia e seu objeto do R2.
 
