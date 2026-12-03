@@ -31,7 +31,7 @@ Primeiro valide o deploy de Preview. Só promova para Production depois de testa
 ## Endpoints
 - `GET /api/health`: verifica se D1, R2 e secrets estão vinculados.
 - `POST /api/register`: cadastro de nome e WhatsApp, com consentimento.
-- `POST /api/photos`: recebe até 10 fotos por envio, 20 MB por arquivo.
+- `POST /api/photos`: recebe até 8 fotos por envio, 15 MB por arquivo e 60 MB por envio.
 - `GET /api/photos`: lista as fotografias publicadas.
 - `GET /api/photos/:id/image`: entrega a imagem original.
 - `POST /api/admin/login`: autentica a organização com ADMIN_PIN.
