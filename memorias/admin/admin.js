@@ -18,7 +18,7 @@ $("exportContacts").addEventListener("click",async()=>{
   try{
     const result=await call("/admin/participants");
     const rows=[["Nome","WhatsApp","Fotografias","Cadastro"],...(result.participants||[]).map(p=>[p.name,p.whatsapp,p.photo_count,p.created_at])];
-    const csv="\\uFEFF"+rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(";")).join("\\r\\n");
+    const csv=String.fromCharCode(65279)+rows.map(row=>row.map(value=>'"'+String(value??"").replace(/"/g,'""')+'"').join(";")).join(String.fromCharCode(13,10));
     const blob=new Blob([csv],{type:"text/csv;charset=utf-8"});
     const url=URL.createObjectURL(blob);const link=document.createElement("a");link.href=url;link.download="participantes-rise-up.csv";link.click();URL.revokeObjectURL(url);
   }catch(err){say(err.message)}
