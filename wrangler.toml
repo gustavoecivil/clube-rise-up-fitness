@@ -1,0 +1,19 @@
+# Cloudflare Pages — projeto existente "studio-rise-up" (NÃO renomear).
+# Endereço impresso no QR Code: https://studio-rise-up.pages.dev/memorias/
+name = "studio-rise-up"
+pages_build_output_dir = "dist"
+compatibility_date = "2026-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "riseup-album"
+# Substituir pelo ID real após `wrangler d1 create riseup-album` (ver CLOUDFLARE_SETUP.md).
+database_id = "00000000-0000-0000-0000-000000000000"
+
+[[r2_buckets]]
+binding = "PHOTOS"
+bucket_name = "riseup-album-photos"
+
+# Secrets (NUNCA no código): SESSION_SECRET (>= 32 caracteres) e ADMIN_PIN (>= 6 caracteres)
+# wrangler pages secret put SESSION_SECRET --project-name studio-rise-up
+# wrangler pages secret put ADMIN_PIN --project-name studio-rise-up

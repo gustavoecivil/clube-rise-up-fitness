@@ -1,48 +1,71 @@
-# Rise Up Fitness — ativação do álbum no Cloudflare
+# Festa Natalina 2026 — publicação no Cloudflare Pages
 
-## Regra imutável
-A aplicação pública permanece em **https://studio-rise-up.pages.dev/memorias/**.
-Não altere o nome do projeto Pages, o domínio `studio-rise-up.pages.dev`, o caminho `/memorias/` nem o QR Code já impresso.
+## Regras imutáveis
+- Endereço impresso no QR Code: **https://studio-rise-up.pages.dev/memorias/**
+- Não alterar: domínio, nome do projeto Pages (`studio-rise-up`), caminho `/memorias/`, QR Code, DNS.
+- A página institucional da raiz (`/`) é publicada exatamente como está hoje (`index.html`, igual à branch `main`).
+- É um **site** responsivo: sem manifest, sem service worker, sem instalação. Se algum celular tiver o
+  service worker do protótipo antigo, o próprio site o remove ao abrir.
 
-## Recursos necessários
-No projeto Pages existente `studio-rise-up`, configure:
+## Estrutura
+| Pasta / arquivo | Função |
+|---|---|
+| `memorias/` | Site da festa (início, cadastro, missões, álbum, estúdio) e `memorias/admin/` (painel) |
+| `functions/api/` | APIs (Pages Functions). `_routes.json` limita as Functions a `/api/*` (economiza cota) |
+| `schema.sql` | Tabelas do D1 |
+| `wrangler.toml` | Bindings `DB` (D1) e `PHOTOS` (R2) |
+| `scripts/build.mjs` | Monta `dist/` (raiz institucional + `/memorias/` + `_headers` + `_routes.json`) |
+| `scripts/build_frame.py` | Gera a camada da moldura oficial a partir da arte aprovada (`design/`) |
 
-1. **D1**: crie um banco chamado `riseup-album`.
-2. **R2**: crie um bucket privado chamado `riseup-album-photos`.
-3. **Bindings do Pages Functions**:
-   - D1 database binding: variável `DB` → banco `riseup-album`.
-   - R2 bucket binding: variável `PHOTOS` → bucket `riseup-album-photos`.
-4. **Secrets/variáveis de ambiente (Production e Preview)**:
-   - `SESSION_SECRET`: segredo aleatório forte, com pelo menos 32 caracteres.
-   - `ADMIN_PIN`: código privado de acesso da organização (mínimo 6 caracteres).
-   Nunca coloque esses valores no GitHub ou no código-fonte.
+## Passo a passo (uma vez)
+1. **Habilitar o R2** na conta: Dashboard Cloudflare → R2 → *Enable/Purchase R2* (o plano gratuito inclui 10 GB;
+   a Cloudflare pode pedir um meio de pagamento para ativar).
+2. Criar os recursos:
+   ```bash
+   npx wrangler d1 create riseup-album          # copie o database_id para o wrangler.toml
+   npx wrangler r2 bucket create riseup-album-photos
+   npx wrangler d1 execute riseup-album --remote --file=./schema.sql
+   ```
+3. Secrets (nunca no código):
+   ```bash
+   npx wrangler pages secret put SESSION_SECRET --project-name studio-rise-up   # 64 caracteres aleatórios
+   npx wrangler pages secret put ADMIN_PIN --project-name studio-rise-up        # código da organização (mín. 6)
+   ```
+4. Publicar **primeiro em prévia** (não afeta o endereço impresso):
+   ```bash
+   npm ci && npm run vendor && npm run build
+   npx wrangler pages deploy --branch previa-festa
+   ```
+   Testar `https://previa-festa.studio-rise-up.pages.dev/memorias/` e `/api/health` (deve responder `{"ready":true}`).
+5. Só com autorização expressa: produção
+   ```bash
+   npx wrangler pages deploy --branch main
+   ```
+   Depois, abrir https://studio-rise-up.pages.dev/memorias/ e https://studio-rise-up.pages.dev/ (raiz institucional).
 
-## Criar tabelas no D1
-No Cloudflare Dashboard, abra D1 → `riseup-album` → Console e execute o conteúdo de `schema.sql`.
-Alternativamente, com Wrangler autenticado:
+## Painel da organização
+`https://studio-rise-up.pages.dev/memorias/admin/` — entra com o `ADMIN_PIN`.
+Participantes (nome e WhatsApp), fotos por missão, ocultar/publicar, excluir foto, excluir participante com
+todas as fotos (pedido de exclusão), exportar CSV (Excel), estatísticas.
+
+## Limites e custos estimados
+- Original preservado: até 30 MB por foto; 80 fotos por convidado; 5.000 no total. Prévia JPEG (≤1600 px) só para visualização.
+- R2: 10 GB grátis. Ex.: 1.500 fotos × 4 MB ≈ 6 GB (grátis). Acima disso ≈ US$ 0,015/GB/mês. Sem custo de tráfego de saída.
+- Functions: 100 mil requisições/dia grátis (cada miniatura do álbum é 1 requisição). Folga ampla para uma festa.
+- D1: plano gratuito suficiente.
+- Detecção de rostos roda no celular do convidado (MediaPipe servido pelo próprio site, ~15 MB baixados só ao usar o estúdio). Nenhum serviço pago de IA.
+
+## Segurança e privacidade
+- Sessões em cookie `HttpOnly`, `Secure`, `SameSite=Lax`, assinadas com HMAC. Álbum e imagens só para convidados cadastrados.
+- WhatsApp nunca sai nas APIs públicas; só no painel e no CSV.
+- Uploads validados pela assinatura real do arquivo (JPEG/PNG/WebP/HEIC/HEIF/AVIF); imagens servidas com `nosniff` e CSP `sandbox`.
+- Bloqueio de requisições de outros sites (Origin/Sec-Fetch-Site); PIN com comparação em tempo constante e limite de 8 tentativas/15 min por IP.
+- CSP restritiva em `/memorias/*` (tudo servido pelo próprio site, nenhum CDN de terceiros).
+
+## Testes
 ```bash
-npx wrangler d1 execute riseup-album --remote --file=./schema.sql
+npm test                 # unitários (validações, sessão, missões, ausência de PWA, segredos)
+npm run dev              # servidor local com D1/R2 emulados (requer .dev.vars com SESSION_SECRET e ADMIN_PIN)
+npm run db:local         # cria as tabelas no D1 local
+npm run test:e2e         # navegador real: cadastro → missões → envio → álbum → estúdio → painel → segurança
 ```
-
-## Deploy sem mudar o endereço
-O projeto Pages deve continuar com o mesmo repositório e a mesma configuração de produção. A pasta `functions/` na raiz fornece os endpoints do Pages Functions; a pasta `memorias/` contém a interface PWA.
-Primeiro valide o deploy de Preview. Só promova para Production depois de testar `/memorias/` e `/api/health`.
-
-## Endpoints
-- `GET /api/health`: verifica se D1, R2 e secrets estão vinculados.
-- `POST /api/register`: cadastro de nome e WhatsApp, com consentimento.
-- `POST /api/photos`: recebe até 8 fotos por envio, 15 MB por arquivo e 60 MB por envio.
-- `GET /api/photos`: lista as fotografias publicadas.
-- `GET /api/photos/:id/image`: entrega a imagem original.
-- `POST /api/admin/login`: autentica a organização com ADMIN_PIN.
-- `GET /api/admin/photos`: lista fotografias para administração.
-- `GET /api/admin/participants`: lista privada de participantes e WhatsApps para exportação CSV.
-- `PATCH /api/admin/photos/:id`: publica ou oculta uma fotografia.
-- `DELETE /api/admin/photos/:id`: remove uma fotografia e seu objeto do R2.
-
-## Privacidade e operação
-- O WhatsApp não é retornado nos endpoints públicos do álbum.
-- A tela de cadastro pede autorização explícita para identificação e publicação das fotos enviadas.
-- As fotos são armazenadas no R2 privado e servidas pelo endpoint da aplicação.
-- A organização pode ocultar ou excluir fotografias no painel administrativo.
-- Não compartilhe ADMIN_PIN nem SESSION_SECRET.

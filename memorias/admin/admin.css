@@ -1,0 +1,24 @@
+body.admin { padding-bottom: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin-bottom: 16px; }
+.stat { background: rgba(255,250,242,.92); border: 1px solid var(--line); border-radius: 12px; padding: 14px; }
+.stat b { display: block; font: 600 30px var(--serif); color: var(--green); }
+.stat span { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+.admin-card { background: rgba(255,250,242,.92); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 16px; }
+.admin-card h3 { font-size: 24px; margin: 0 0 8px; }
+.table { width: 100%; border-collapse: collapse; font-size: 14px; }
+.table th, .table td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+.table th { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.table-wrap { overflow-x: auto; background: rgba(255,250,242,.92); border: 1px solid var(--line); border-radius: 12px; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 10px 0; }
+.toolbar select, .toolbar input { min-height: 40px; border-radius: 10px; border: 1px solid #d9c8a5; padding: 6px 10px; font: 14px var(--sans); background: #fff; }
+.toolbar input { flex: 1; min-width: 200px; }
+.admin-grid { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.admin-photo { background: #fff; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: grid; }
+.admin-photo.hidden-photo { opacity: .6; outline: 2px dashed var(--red); }
+.admin-photo .img { aspect-ratio: 4/3; background: #eadbbd; display: grid; place-items: center; font-size: 12px; color: var(--muted); }
+.admin-photo img { width: 100%; height: 100%; object-fit: cover; }
+.admin-photo .info { padding: 8px 10px; font-size: 13px; }
+.admin-photo .info b { color: var(--green); }
+.admin-photo .info p { margin: 2px 0; color: var(--muted); }
+.admin-photo .acts { display: flex; gap: 6px; flex-wrap: wrap; padding: 0 10px 10px; }
+.admin-photo .acts .button { min-height: 34px; padding: 6px 10px; font-size: 12px; }

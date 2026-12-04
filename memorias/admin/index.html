@@ -1,6 +1,69 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#26311e"><title>Organização | Rise Up</title><link rel="stylesheet" href="/memorias/styles.css"><style>.admin-wrap{max-width:850px;margin:44px auto 70px;background:#fffdf8;border:1px solid #e6dfd0;border-radius:16px;padding:clamp(22px,4vw,38px);box-shadow:0 18px 50px rgba(38,49,30,.09)}.admin-wrap h1{font:400 clamp(36px,6vw,54px)/1 Georgia,serif;color:#26311e}.admin-login{display:flex;gap:10px;max-width:430px}.admin-login input{flex:1;min-width:0;height:50px;border:1px solid #d8d1c2;border-radius:8px;padding:0 12px;font:inherit}.admin-photo{display:grid;grid-template-columns:100px 1fr auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid #e6dfd0}.admin-photo img{width:100px;height:100px;object-fit:cover;border-radius:8px}.admin-photo p{margin:4px 0;font-size:12px;color:#6e7466}.admin-actions{display:flex;gap:6px;flex-wrap:wrap}.admin-actions button{border:1px solid #a58a52;border-radius:6px;background:transparent;padding:8px 10px;color:#26311e;font-weight:700;cursor:pointer}.admin-actions .danger{border-color:#8f303a;color:#8f303a}@media(max-width:620px){.admin-photo{grid-template-columns:74px 1fr}.admin-photo img{width:74px;height:74px}.admin-actions{grid-column:1/-1}}</style></head>
-<body><div class="page-shell"><header class="topbar"><a class="brand" href="/memorias/"><strong style="letter-spacing:.12em;color:#26311e">RISE UP FITNESS</strong></a><a class="text-button" href="/memorias/">Voltar ao álbum</a></header>
-<main class="admin-wrap"><span class="eyebrow">ÁREA RESTRITA</span><h1>Organização<br><em style="color:#a58a52">Rise Up.</em></h1><p>Entre com o código privado fornecido à organização para administrar as fotografias e consultar os participantes.</p>
-<form id="loginForm" class="admin-login"><input id="pin" type="password" autocomplete="current-password" placeholder="Código de acesso" required><button class="button button-primary" type="submit">Entrar</button></form><p id="adminMessage" class="form-message" role="status"></p><section id="adminList" hidden><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;margin:28px 0 12px"><strong id="totalLabel">Fotografias</strong><div style="display:flex;gap:8px;flex-wrap:wrap"><button id="exportContacts" class="text-button" type="button">Baixar contatos CSV</button><button id="logout" class="text-button" type="button">Sair</button></div></div><div id="adminPhotos"></div></section></main>
-<footer class="site-footer"><p><strong>RISE UP FITNESS</strong> · Movimento com propósito.</p></footer></div><script src="/memorias/admin/admin.js" defer></script></body></html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <title>Organização | Festa Natalina 2026 · Rise Up</title>
+  <link rel="stylesheet" href="/memorias/styles.css?v=20261203">
+  <link rel="stylesheet" href="/memorias/admin/admin.css?v=20261203">
+  <script type="module" src="/memorias/admin/admin.js?v=20261203"></script>
+</head>
+<body class="admin">
+  <header class="topbar">
+    <a class="brand" href="/memorias/"><img src="/memorias/assets/logo-riseup@2x.webp" width="135" height="77" alt="Rise Up Fitness"></a>
+    <button class="link-button" id="logout" type="button" hidden>Sair</button>
+  </header>
+  <main>
+    <section id="login" class="card-view">
+      <p class="eyebrow">Área restrita</p>
+      <h2>Organização <em>Rise Up</em></h2>
+      <p class="muted">Acesso exclusivo da organização da Festa Natalina 2026.</p>
+      <form id="loginForm" class="form">
+        <label class="field"><span>Código de acesso</span><input id="pin" type="password" autocomplete="current-password" required minlength="6"></label>
+        <button class="button primary big" type="submit">Entrar</button>
+        <p class="form-message" id="loginMessage" role="status"></p>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="section-head"><p class="eyebrow">Painel da organização</p><h2>Festa Natalina <em>2026</em></h2></div>
+      <div class="stats" id="stats"></div>
+      <div class="admin-card">
+        <h3>Participação nas missões</h3>
+        <table class="table" id="missionTable"><thead><tr><th>Missão</th><th>Fotos</th><th>Pessoas</th></tr></thead><tbody></tbody></table>
+      </div>
+      <div class="tabs" role="tablist">
+        <button role="tab" type="button" data-tab="photos" aria-selected="true">Fotografias</button>
+        <button role="tab" type="button" data-tab="people" aria-selected="false">Participantes</button>
+      </div>
+
+      <div id="tab-photos">
+        <div class="toolbar">
+          <select id="fMission" aria-label="Filtrar por missão"></select>
+          <select id="fStatus" aria-label="Filtrar por situação">
+            <option value="">Todas as situações</option><option value="published">Publicadas</option><option value="hidden">Ocultas</option>
+          </select>
+          <button class="button small ghost" id="clearParticipant" type="button" hidden>Mostrar todos os participantes</button>
+          <button class="button small ghost" id="reload" type="button">Atualizar</button>
+        </div>
+        <p class="form-message" id="photosMessage" role="status"></p>
+        <div class="admin-grid" id="photos"></div>
+      </div>
+
+      <div id="tab-people" hidden>
+        <div class="toolbar">
+          <a class="button small primary" id="exportCsv" href="/api/admin/export.csv" download>Exportar participantes (CSV)</a>
+          <input id="search" type="search" placeholder="Buscar por nome ou WhatsApp" aria-label="Buscar participante">
+        </div>
+        <div class="table-wrap"><table class="table" id="people"><thead><tr><th>Nome</th><th>WhatsApp</th><th>Cadastro</th><th>Fotos</th><th>Missões</th><th></th></tr></thead><tbody></tbody></table></div>
+      </div>
+    </section>
+  </main>
+  <footer class="site-footer">
+    <a class="insta" href="https://www.instagram.com/studioriseup/" target="_blank" rel="noopener">@studioriseup</a>
+    <p class="footer-note">Dados pessoais de uso exclusivo da organização.</p>
+    <div class="gsa"><span>Tecnologia</span><img src="/memorias/assets/gsa.svg" width="96" height="27" alt="GSA — Inteligência para Decisão"></div>
+  </footer>
+</body>
+</html>

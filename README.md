@@ -19,3 +19,8 @@ Não há planos Rise/Plus/Premium, mensalidades inferidas, simulador, cupons, de
 - Domínio registrado pelo usuário: `estudioriseup.com.br` (ainda sujeito à configuração DNS no Netlify).
 
 A imagem original de Dani Dias é usada sem alterar seu rosto. O mapa é vinculado a https://maps.app.goo.gl/1DRZGEsVUzfw1jKC9.
+
+## Festa Natalina 2026 — `/memorias/`
+Site da festa (missões fotográficas, álbum colaborativo, estúdio natalino com moldura oficial e painel da organização),
+publicado no Cloudflare Pages no endereço impresso https://studio-rise-up.pages.dev/memorias/.
+Instruções completas em `CLOUDFLARE_SETUP.md`.
