@@ -7,8 +7,8 @@ compatibility_date = "2026-11-01"
 [[d1_databases]]
 binding = "DB"
 database_name = "riseup-album"
-# Substituir pelo ID real após `wrangler d1 create riseup-album` (ver CLOUDFLARE_SETUP.md).
-database_id = "00000000-0000-0000-0000-000000000000"
+# Banco criado em 03/12/2026 (wrangler d1 create riseup-album).
+database_id = "c620c404-c2db-4afc-a8c4-1b9e6ce7815f"
 
 [[r2_buckets]]
 binding = "PHOTOS"
