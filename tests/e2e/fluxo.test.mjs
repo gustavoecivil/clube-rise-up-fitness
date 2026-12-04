@@ -16,7 +16,7 @@ const PHONE = `(31) 9${RUN.slice(0, 4)}-${RUN.slice(3, 7)}`;
 let browser, guest, page, errors = [];
 test.before(async () => {
   browser = await launch();
-  guest = await browser.newContext({ ...devices["Pixel 7"], acceptDownloads: true });
+  guest = await browser.newContext({ ...devices[process.env.DEVICE || "Pixel 7"], acceptDownloads: true });
   page = await guest.newPage();
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/401|404|Failed to load resource|^INFO: Created TensorFlow/.test(m.text())) errors.push(m.text()); });
